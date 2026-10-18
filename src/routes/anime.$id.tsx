@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ExternalLink } from "lucide-react";
-import { fetchAnime, LANGUAGE_DB } from "@/lib/catalog";
+import { ArrowLeft, ExternalLink, Play } from "lucide-react";
+import { fetchAnime, LANGUAGE_DB, YOUTUBE_EPISODES } from "@/lib/catalog";
+import { useState } from "react";
 import { evaluateTitle, offerBadges } from "@/lib/french-guarantee";
 import { useSettings } from "@/lib/settings";
 import { LangBadge } from "@/components/LangBadge";
@@ -25,6 +26,9 @@ function AnimePage() {
     queryKey: ["anime-full", id],
     queryFn: () => fetchAnime(Number(id)),
   });
+  const episodes = YOUTUBE_EPISODES[Number(id)] ?? [];
+  const [current, setCurrent] = useState<string | null>(null);
+  const videoId = current ?? episodes[0]?.youtubeId ?? a?.trailer?.youtube_id ?? null;
   const status = evaluateTitle(LANGUAGE_DB[Number(id)], { ...settings, audio: "all" });
 
   return (
@@ -41,6 +45,37 @@ function AnimePage() {
       )}
       {a && status && (
         <article>
+          {videoId && (
+            <div className="mb-4 overflow-hidden rounded-2xl border border-border bg-card">
+              <div className="aspect-video">
+                <iframe
+                  key={videoId}
+                  src={`https://www.youtube-nocookie.com/embed/${videoId}?playsinline=1&hl=fr&cc_lang_pref=fr&cc_load_policy=1`}
+                  title={a.title}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  className="h-full w-full"
+                />
+              </div>
+              {episodes.length === 0 && (
+                <p className="px-3 py-2 text-xs text-muted-foreground">Bande-annonce officielle</p>
+              )}
+            </div>
+          )}
+          {episodes.length > 0 && (
+            <div className="mb-5 space-y-2">
+              <h2 className="text-sm font-semibold">Épisodes gratuits</h2>
+              {episodes.map((e) => (
+                <button key={e.youtubeId} onClick={() => setCurrent(e.youtubeId)}
+                  data-active={videoId === e.youtubeId}
+                  className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-left data-[active=true]:border-primary">
+                  <Play className="h-4 w-4 text-primary" />
+                  <span className="flex-1 text-sm">{e.title}</span>
+                  <LangBadge label={e.lang} />
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flex gap-4">
             <img src={a.images.webp?.large_image_url} alt={a.title} className="w-32 shrink-0 rounded-2xl object-cover" />
             <div>
@@ -56,7 +91,7 @@ function AnimePage() {
             </div>
           </div>
 
-          <h2 className="mb-2 mt-6 text-sm font-semibold">Où regarder</h2>
+          <h2 className="mb-2 mt-6 text-sm font-semibold">Regarder la série complète</h2>
           <div className="space-y-2">
             {status.kind === "confirmed"
               ? status.offers.map((o) => (
