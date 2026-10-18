@@ -49,6 +49,7 @@ export interface Anime {
   episodes?: number | null;
   genres?: { name: string }[];
   streaming?: { name: string; url: string }[];
+  trailer?: { youtube_id?: string | null } | null;
 }
 
 const API = "https://api.jikan.moe/v4";
@@ -69,3 +70,7 @@ export async function fetchAnime(id: number): Promise<Anime> {
   if (!res.ok) throw new Error("Anime introuvable.");
   return ((await res.json()) as { data: Anime }).data;
 }
+
+// Épisodes YouTube officiels (chaînes légales) lus directement dans l'app.
+export interface Episode { title: string; youtubeId: string; lang: string }
+export const YOUTUBE_EPISODES: Record<number, Episode[]> = {};
