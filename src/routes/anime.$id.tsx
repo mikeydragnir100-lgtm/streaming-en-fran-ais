@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ExternalLink, Play } from "lucide-react";
+import { ArrowLeft, ExternalLink, Play, Plus, Trash2 } from "lucide-react";
 import { fetchAnime, LANGUAGE_DB, YOUTUBE_EPISODES } from "@/lib/catalog";
 import { useState } from "react";
 import { evaluateTitle, offerBadges } from "@/lib/french-guarantee";
 import { useSettings } from "@/lib/settings";
+import { useMyVideos } from "@/lib/my-videos";
 import { LangBadge } from "@/components/LangBadge";
 
 export const Route = createFileRoute("/anime/$id")({
