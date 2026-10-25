@@ -27,8 +27,12 @@ function AnimePage() {
     queryKey: ["anime-full", id],
     queryFn: () => fetchAnime(Number(id)),
   });
-  const episodes = YOUTUBE_EPISODES[Number(id)] ?? [];
+  const { videos: myVideos, add: addVideo, remove: removeVideo } = useMyVideos(Number(id));
+  const episodes = [...(YOUTUBE_EPISODES[Number(id)] ?? []), ...myVideos];
   const [current, setCurrent] = useState<string | null>(null);
+  const [newTitle, setNewTitle] = useState("");
+  const [newUrl, setNewUrl] = useState("");
+  const [addError, setAddError] = useState<string | null>(null);
   const videoId = current ?? episodes[0]?.youtubeId ?? a?.trailer?.youtube_id ?? null;
   const status = evaluateTitle(LANGUAGE_DB[Number(id)], { ...settings, audio: "all" });
 
