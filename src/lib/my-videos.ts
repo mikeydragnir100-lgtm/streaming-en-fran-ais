@@ -22,7 +22,7 @@ export function parseYouTubeId(input: string): string | null {
     s.match(/[?&]v=([a-zA-Z0-9_-]{11})/) ||
     s.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/) ||
     s.match(/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})/);
-  return m ? m[1] : null;
+  return m?.[1] ?? null;
 }
 
 /** Vidéos personnelles de l'utilisateur, par anime (mal_id), en localStorage. */
