@@ -69,18 +69,67 @@ function AnimePage() {
           )}
           {episodes.length > 0 && (
             <div className="mb-5 space-y-2">
-              <h2 className="text-sm font-semibold">Épisodes gratuits</h2>
-              {episodes.map((e) => (
-                <button key={e.youtubeId} onClick={() => setCurrent(e.youtubeId)}
-                  data-active={videoId === e.youtubeId}
-                  className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-left data-[active=true]:border-primary">
-                  <Play className="h-4 w-4 text-primary" />
-                  <span className="flex-1 text-sm">{e.title}</span>
-                  <LangBadge label={e.lang} />
-                </button>
-              ))}
+              <h2 className="text-sm font-semibold">Épisodes et vidéos</h2>
+              {episodes.map((e) => {
+                const mine = myVideos.some((v) => v.youtubeId === e.youtubeId);
+                return (
+                  <div key={e.youtubeId}
+                    data-active={videoId === e.youtubeId}
+                    className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-3 data-[active=true]:border-primary">
+                    <button onClick={() => setCurrent(e.youtubeId)} className="flex flex-1 items-center gap-3 text-left">
+                      <Play className="h-4 w-4 text-primary" />
+                      <span className="flex-1 text-sm">{e.title}</span>
+                      <LangBadge label={e.lang} />
+                    </button>
+                    {mine && (
+                      <button onClick={() => removeVideo(e.youtubeId)} aria-label="Supprimer cette vidéo"
+                        className="text-muted-foreground hover:text-destructive">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
+
+          <section className="mb-6 space-y-2 rounded-2xl border border-border bg-card p-4">
+            <h2 className="text-sm font-semibold">Ajouter ma vidéo</h2>
+            <p className="text-xs text-muted-foreground">
+              Collez un lien YouTube (épisode, extrait…) : il sera lu ici même.
+            </p>
+            <input
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="Titre (ex. Épisode 1 VF)"
+              maxLength={100}
+              className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm outline-none placeholder:text-muted-foreground"
+            />
+            <div className="flex gap-2">
+              <input
+                value={newUrl}
+                onChange={(e) => setNewUrl(e.target.value)}
+                placeholder="https://www.youtube.com/watch?v=…"
+                maxLength={300}
+                className="h-10 flex-1 rounded-xl border border-input bg-background px-3 text-sm outline-none placeholder:text-muted-foreground"
+              />
+              <button
+                onClick={() => {
+                  const err = addVideo(newTitle, newUrl, "Ma vidéo");
+                  setAddError(err);
+                  if (!err) {
+                    setNewTitle("");
+                    setNewUrl("");
+                  }
+                }}
+                aria-label="Ajouter la vidéo"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+            {addError && <p className="text-xs text-destructive">{addError}</p>}
+          </section>
           <div className="flex gap-4">
             <img src={a.images.webp?.large_image_url} alt={a.title} className="w-32 shrink-0 rounded-2xl object-cover" />
             <div>
