@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { fetchAnimeList, LANGUAGE_DB } from "@/lib/catalog";
+import { CURATED_ANIME, fetchAnimeList, LANGUAGE_DB } from "@/lib/catalog";
+import { LanguageReportButton } from "@/components/LanguageReportButton";
 import {
   evaluateTitle,
   LANG_LABEL,
@@ -22,6 +23,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Cherchez un anime et voyez où le regarder en VF ou avec sous-titres français." },
       { property: "og:title", content: "Animé VF — animes en français garanti" },
       { property: "og:description", content: "Seuls les animes avec VF ou sous-titres français confirmés sont affichés." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
@@ -97,6 +100,11 @@ function Index() {
         ))}
       </div>
 
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">{CURATED_ANIME.length} titres · langues sourcées · France</p>
+        <LanguageReportButton animeTitle={input.trim()} />
+      </div>
+
       {open && (
         <section className="mt-3 space-y-4 rounded-2xl border border-border bg-card p-4">
           <div>
@@ -144,7 +152,7 @@ function Index() {
                   className="h-28 w-20 shrink-0 rounded-xl object-cover"
                 />
                 <div className="min-w-0 py-1">
-                  <h2 className="truncate text-sm font-semibold">{a.title_english || a.title}</h2>
+                  <h2 className="break-words text-sm font-semibold">{a.title_english || a.title}</h2>
                   <p className="text-xs text-muted-foreground">
                     {[a.year, a.episodes && `${a.episodes} ép.`, a.score && `★ ${a.score}`].filter(Boolean).join(" · ")}
                   </p>
@@ -173,6 +181,10 @@ function Index() {
           </p>
         )}
       </section>
+      <footer className="mt-6 space-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
+        <p>Langues relevées sur les fiches officielles ADN le 5 décembre 2026. Disponibilité variable selon les saisons et les épisodes.</p>
+        <p>Correspondances des titres : <a className="underline" href="https://github.com/manami-project/anime-offline-database" target="_blank" rel="noreferrer">anime-offline-database</a> · <a className="underline" href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL 1.0</a>.</p>
+      </footer>
     </main>
   );
 }

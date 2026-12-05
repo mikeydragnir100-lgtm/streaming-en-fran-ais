@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, Play, Plus, Trash2 } from "lucide-react";
-import { fetchAnime, LANGUAGE_DB, YOUTUBE_EPISODES } from "@/lib/catalog";
+import { fetchAnime, fetchAnimeTrailer, LANGUAGE_DB, YOUTUBE_EPISODES } from "@/lib/catalog";
 import { useState } from "react";
 import { evaluateTitle, offerBadges } from "@/lib/french-guarantee";
 import { useSettings } from "@/lib/settings";
 import { useMyVideos } from "@/lib/my-videos";
 import { LangBadge } from "@/components/LangBadge";
+import { LanguageReportButton } from "@/components/LanguageReportButton";
 
 export const Route = createFileRoute("/anime/$id")({
   head: () => ({
@@ -15,6 +16,8 @@ export const Route = createFileRoute("/anime/$id")({
       { name: "description", content: "Plateformes et langues disponibles (VF, sous-titres FR) pour cet anime." },
       { property: "og:title", content: "Fiche anime — Animé VF" },
       { property: "og:description", content: "Où regarder cet anime en français." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AnimePage,
@@ -28,12 +31,18 @@ function AnimePage() {
     queryFn: () => fetchAnime(Number(id)),
   });
   const { videos: myVideos, add: addVideo, remove: removeVideo } = useMyVideos(Number(id));
+  const { data: trailerId } = useQuery({
+    queryKey: ["anime-trailer", id],
+    queryFn: () => fetchAnimeTrailer(Number(id)),
+    enabled: !!a && a.trailer === undefined,
+    staleTime: 60 * 60_000,
+  });
   const episodes = [...(YOUTUBE_EPISODES[Number(id)] ?? []), ...myVideos];
   const [current, setCurrent] = useState<string | null>(null);
   const [newTitle, setNewTitle] = useState("");
   const [newUrl, setNewUrl] = useState("");
   const [addError, setAddError] = useState<string | null>(null);
-  const videoId = current ?? episodes[0]?.youtubeId ?? a?.trailer?.youtube_id ?? null;
+  const videoId = current ?? episodes[0]?.youtubeId ?? a?.trailer?.youtube_id ?? trailerId ?? null;
   const status = evaluateTitle(LANGUAGE_DB[Number(id)], { ...settings, audio: "all" });
 
   return (
@@ -41,6 +50,7 @@ function AnimePage() {
       <Link to="/" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground">
         <ArrowLeft className="h-4 w-4" /> Retour
       </Link>
+      <div className="mb-4"><LanguageReportButton animeId={Number(id)} animeTitle={a?.title_english || a?.title || ""} /></div>
       {isLoading && <p className="text-sm text-muted-foreground">Chargement…</p>}
       {error && <p className="text-sm text-destructive">{(error as Error).message}</p>}
       {a && !status && (
@@ -132,8 +142,8 @@ function AnimePage() {
           </section>
           <div className="flex gap-4">
             <img src={a.images.webp?.large_image_url} alt={a.title} className="w-32 shrink-0 rounded-2xl object-cover" />
-            <div>
-              <h1 className="text-xl font-extrabold leading-tight">{a.title_english || a.title}</h1>
+            <div className="min-w-0">
+              <h1 className="break-words text-xl font-extrabold leading-tight">{a.title_english || a.title}</h1>
               <p className="mt-1 text-xs text-muted-foreground">
                 {[a.year, a.episodes && `${a.episodes} épisodes`, a.score && `★ ${a.score}`].filter(Boolean).join(" · ")}
               </p>
@@ -149,16 +159,19 @@ function AnimePage() {
           <div className="space-y-2">
             {status.kind === "confirmed"
               ? status.offers.map((o) => (
-                  <a key={o.platform} href={o.url} target="_blank" rel="noreferrer"
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3">
-                    <div>
-                      <p className="text-sm font-semibold">{o.platform}</p>
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {offerBadges(o).map((b) => <LangBadge key={b} label={b} />)}
+                  <div key={o.platform} className="rounded-xl border border-border bg-card p-3">
+                    <a href={o.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-semibold">{o.platform}</p>
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {offerBadges(o).map((b) => <LangBadge key={b} label={b} />)}
+                        </div>
                       </div>
-                    </div>
-                    <ExternalLink className="h-4 w-4 text-primary" />
-                  </a>
+                      <ExternalLink className="h-4 w-4 shrink-0 text-primary" />
+                    </a>
+                    {o.sourceUrl && <p className="mt-3 text-xs text-muted-foreground"><a href={o.sourceUrl} target="_blank" rel="noreferrer" className="underline">Source officielle</a> · France · {o.verifiedAt ? new Date(`${o.verifiedAt}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC" }) : ""}</p>}
+                    <p className="mt-1 text-xs text-muted-foreground">Les langues peuvent varier selon la saison et l’épisode.</p>
+                  </div>
                 ))
               : (a.streaming?.length ? a.streaming : [{ name: "Plateforme inconnue", url: "" }]).map((s) => (
                   <a key={s.name} href={s.url || undefined} target="_blank" rel="noreferrer"

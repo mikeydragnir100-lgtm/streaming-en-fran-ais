@@ -28,6 +28,9 @@ export interface PlatformOffer {
   url: string;
   audio: Lang[];
   subs: Lang[];
+  sourceUrl?: string;
+  verifiedAt?: string;
+  region?: string;
 }
 
 export type Preference = "vf" | "vostfr" | "en-subfr";
