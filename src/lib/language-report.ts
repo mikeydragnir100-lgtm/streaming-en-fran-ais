@@ -8,3 +8,9 @@ export const languageReportSchema = z.object({
   source_url: z.string().trim().url("Indiquez un lien valide vers la plateforme.").max(1000).refine((url) => url.startsWith("https://"), "Le lien doit commencer par https://."),
   details: z.string().trim().max(1000),
 });
+
+// Visitor proposals never become verified catalogue offers automatically.
+export const animeProposalSchema = languageReportSchema.extend({
+  anime_id: z.null(),
+  status: z.literal("pending").default("pending"),
+});

@@ -102,6 +102,7 @@ function Index() {
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">{CURATED_ANIME.length} titres · langues sourcées · France</p>
+        <LanguageReportButton mode="add" animeTitle={input.trim()} />
         <LanguageReportButton animeTitle={input.trim()} />
       </div>
 
