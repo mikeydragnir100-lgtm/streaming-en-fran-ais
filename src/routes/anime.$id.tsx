@@ -8,6 +8,7 @@ import { useSettings } from "@/lib/settings";
 import { useMyVideos } from "@/lib/my-videos";
 import { LangBadge } from "@/components/LangBadge";
 import { LanguageReportButton } from "@/components/LanguageReportButton";
+import { GalleryVideos } from "@/components/GalleryVideos";
 
 export const Route = createFileRoute("/anime/$id")({
   head: () => ({
@@ -105,6 +106,7 @@ function AnimePage() {
 
           <section className="mb-6 space-y-2 rounded-2xl border border-border bg-card p-4">
             <h2 className="text-sm font-semibold">Ajouter ma vidéo</h2>
+            <GalleryVideos animeId={Number(id)} />
             <p className="text-xs text-muted-foreground">
               Collez un lien YouTube (épisode, extrait…) : il sera lu ici même.
             </p>

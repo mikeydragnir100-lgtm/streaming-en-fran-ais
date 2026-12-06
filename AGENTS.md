@@ -13,3 +13,4 @@
 - Use hosted cover asset pointers and bundled catalogue metadata for verified titles; this keeps browsing and detail pages independent of external catalogue outages.
 - Language reports are write-only visitor submissions in Lovable Cloud, never automatic catalogue updates; this preserves privacy and the verified-language boundary.
 - Anime proposals reuse the write-only language submission flow with a null catalogue ID and explicit pending status; visitor assertions cannot bypass verified French availability.
+- Personal gallery videos are stored as private IndexedDB blobs and played with revocable object URLs; importing a file never changes verified catalogue languages or publishes a video.

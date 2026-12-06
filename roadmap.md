@@ -8,3 +8,7 @@
 - [x] Ajouter un formulaire de proposition avec titre, plateforme et preuve de VF ou sous-titres FR.
 - [x] Conserver les propositions en attente sans modifier le catalogue vérifié.
 - [x] Vérifier les règles et l’envoi réel depuis le téléphone.
+
+# Vidéos depuis la galerie
+- [x] Ajouter l’import privé depuis l’accueil et les fiches avec lecture et suppression.
+- [x] Vérifier la conservation après rechargement, la lecture et les erreurs sur mobile.

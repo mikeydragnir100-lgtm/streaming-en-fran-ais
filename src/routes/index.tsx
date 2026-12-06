@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { CURATED_ANIME, fetchAnimeList, LANGUAGE_DB } from "@/lib/catalog";
 import { LanguageReportButton } from "@/components/LanguageReportButton";
+import { GalleryVideos } from "@/components/GalleryVideos";
 import {
   evaluateTitle,
   LANG_LABEL,
@@ -103,6 +104,7 @@ function Index() {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">{CURATED_ANIME.length} titres · langues sourcées · France</p>
         <LanguageReportButton mode="add" animeTitle={input.trim()} />
+        <GalleryVideos />
         <LanguageReportButton animeTitle={input.trim()} />
       </div>
 
